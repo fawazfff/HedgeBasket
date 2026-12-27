@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   openGraph: { title: "HedgeBasket", description: "Your basket has a hedge. Exact HyperCore shorts per Composite leg, read live from EL1Read precompiles.", type: "website", url: "https://hedgebasket.vercel.app", images: [{ url: "/logo.svg", width: 512, height: 512, alt: "HedgeBasket logo" }] },
   twitter: { card: "summary", title: "HedgeBasket", description: "Your basket has a hedge. See the exact short for every leg, priced live from precompiles.", images: ["/logo.svg"] }
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0057ff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#050505" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (<html lang="en"><body>{children}</body></html>);
 }

@@ -1,0 +1,22 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,DejaVu Sans,44,&H00FFFFFF,&H00B8A88A,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,3,1,2,240,240,56,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.10,0:00:04.46,Cap,,0,0,0,,{\k34}Your {\k48}basket {\k27}has {\k14}a {\k48}hedge. {\k55}Because {\k27}one {\k41}token {\k61}secretly {\k34}runs {\k27}it.
+Dialogue: 0,0:00:04.91,0:00:13.47,Cap,,0,0,0,,{\k108}Bedrock, {\k60}made {\k36}by {\k96}Montra, {\k36}is {\k72}55.8% {\k84}WHYPE. {\k72}Three {\k96}tokens, {\k48}2.4 {\k60}real {\k72}bets.
+Dialogue: 0,0:00:13.92,0:00:22.46,Cap,,0,0,0,,{\k101}HedgeBasket {\k42}maps {\k42}each {\k34}leg {\k25}to {\k17}a {\k84}HyperCore {\k42}perp {\k25}by {\k67}probing {\k118}perpAssetInfo {\k25}on {\k34}the {\k67}EL1Read {\k110}precompiles.
+Dialogue: 0,0:00:22.91,0:00:30.60,Cap,,0,0,0,,{\k62}WHYPE {\k51}maps {\k31}to {\k41}the {\k51}HYPE {\k62}perp, {\k62}index {\k51}135. {\k51}Mark {\k62}price {\k51}read {\k62}live: {\k62}about {\k51}$69.
+Dialogue: 0,0:00:31.05,0:00:37.16,Cap,,0,0,0,,{\k62}$100 {\k37}of {\k98}Bedrock {\k86}shorts {\k62}0.81 {\k62}HYPE {\k49}and {\k62}28.3 {\k74}KNTQ.
+Dialogue: 0,0:00:37.61,0:00:43.78,Cap,,0,0,0,,{\k32}84% {\k73}covered. {\k32}The {\k57}MONTRA {\k32}leg {\k32}has {\k24}no {\k40}perp {\k40}yet, {\k24}so {\k24}it {\k48}stays {\k65}plainly {\k73}exposed.
+Dialogue: 0,0:00:44.23,0:00:49.98,Cap,,0,0,0,,{\k57}Montq {\k57}needs {\k67}almost {\k29}no {\k67}hedge. {\k57}84.1% {\k29}of {\k29}it {\k29}is {\k77}already {\k57}USDC.
+Dialogue: 0,0:00:50.43,0:00:57.67,Cap,,0,0,0,,{\k17}4 {\k61}Friend {\k26}is {\k52}68.8% {\k61}UNSEEN {\k35}and {\k26}no {\k43}perp {\k61}exists {\k35}for {\k35}it. {\k104}HedgeBasket {\k43}says {\k26}so {\k78}plainly.
+Dialogue: 0,0:00:58.12,0:01:05.32,Cap,,0,0,0,,{\k48}Mark, {\k64}oracle, {\k40}BBO, {\k40}even {\k32}the {\k80}HyperCore {\k56}block. {\k32}All {\k40}read {\k40}live {\k40}from {\k64}Elysium {\k64}testnet {\k56}alpha.
+Dialogue: 0,0:01:05.77,0:01:12.39,Cap,,0,0,0,,{\k34}When {\k27}the {\k82}precompiles {\k41}reach {\k61}mainnet, {\k34}this {\k34}same {\k34}plan {\k61}executes {\k61}onchain. {\k34}Your {\k48}basket {\k27}has {\k14}a {\k48}hedge.

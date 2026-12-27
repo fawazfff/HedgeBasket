@@ -2,9 +2,13 @@
 
 Your basket has a hedge.
 
-One token secretly runs most Montra Composites. Bedrock is 55.8% WHYPE, Montq is 84.1% USDC, 4 Friend is 70.2% UNSEEN. That concentration is a risk, and it is also what makes a basket hedgeable: short the heavy legs on HyperCore and most of the basket is covered.
+One token secretly runs most Montra Composites. Bedrock is 55.8% WHYPE, Montq is 84.1% USDC, 4 Friend is 68.8% UNSEEN. That concentration is a risk, and it is also what makes a basket hedgeable: short the heavy legs on HyperCore and most of the basket is covered.
 
 HedgeBasket weighs every live Composite, maps each leg to a HyperCore perp, and sizes the exact short per leg from live precompile prices.
+
+## Design
+
+Dark finance-dashboard style modelled on Financetek, a free Framer template (https://www.framer.com/marketplace/templates/financetek/): true-black background, floating glass nav, live-demo hero, trust strip, bento grid, FAQ and closing CTA, recoloured with Montra's blue, orange, green and lime. The dashboard itself is the live product, not a screenshot.
 
 ## Does it use the Elysium precompiles?
 

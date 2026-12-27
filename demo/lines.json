@@ -1,0 +1,42 @@
+[
+ {
+  "say": "Your basket has a hedge. Because one token secretly runs it.",
+  "cap": "Your basket has a hedge. Because one token secretly runs it."
+ },
+ {
+  "say": "Bedrock, made by Montra itself, is fifty six percent W HYPE. Three tokens on the label, two point four real bets.",
+  "cap": "Bedrock, made by Montra, is 55.8% WHYPE. Three tokens, 2.4 real bets."
+ },
+ {
+  "say": "HedgeBasket maps each leg to a HyperCore perp, by probing perp asset info on the E L one Read precompiles.",
+  "cap": "HedgeBasket maps each leg to a HyperCore perp by probing perpAssetInfo on the EL1Read precompiles."
+ },
+ {
+  "say": "W HYPE maps to the HYPE perp, index one three five. Mark price, read live, about sixty nine dollars.",
+  "cap": "WHYPE maps to the HYPE perp, index 135. Mark price read live: about $69."
+ },
+ {
+  "say": "So a hundred dollars of Bedrock shorts zero point eight HYPE, and twenty eight K N T Q.",
+  "cap": "$100 of Bedrock shorts 0.81 HYPE and 28.3 KNTQ."
+ },
+ {
+  "say": "Eighty four percent covered. The MONTRA leg has no perp yet, so it stays plainly exposed.",
+  "cap": "84% covered. The MONTRA leg has no perp yet, so it stays plainly exposed."
+ },
+ {
+  "say": "Montq needs almost no hedge. Eighty four percent of it is already U S D C.",
+  "cap": "Montq needs almost no hedge. 84.1% of it is already USDC."
+ },
+ {
+  "say": "Four Friend is sixty nine percent UNSEEN, and no perp exists for it. HedgeBasket says so, plainly.",
+  "cap": "4 Friend is 68.8% UNSEEN and no perp exists for it. HedgeBasket says so plainly."
+ },
+ {
+  "say": "Mark, oracle, best bid and ask, even the HyperCore block. All read live from Elysium testnet alpha.",
+  "cap": "Mark, oracle, BBO, even the HyperCore block. All read live from Elysium testnet alpha."
+ },
+ {
+  "say": "When the precompiles reach mainnet, this same plan executes onchain. Your basket has a hedge.",
+  "cap": "When the precompiles reach mainnet, this same plan executes onchain. Your basket has a hedge."
+ }
+]

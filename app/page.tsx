@@ -148,6 +148,13 @@ export default function Home() {
         {err && <p className="error">{err}</p>}
       </section>
 
+      <div className="truststrip" aria-label="Where the numbers come from">
+        <span><i /><b>Montra</b> mainnet catalogue</span>
+        <span><i /><b>EL1Read</b> precompiles, live</span>
+        <span><i /><b>HyperCore</b> perp markets</span>
+        <span><i /><b>Elysium</b> testnet alpha, chain 99801</span>
+      </div>
+
       {pick && (
         <div className="board" id="board" ref={boardRef}>
           <section className="basket" aria-label="Basket legs">
@@ -277,6 +284,32 @@ export default function Home() {
           <li><b>Know the limit.</b> Legs with no perp in the probed indices stay plainly unhedgeable. Nothing is estimated from another market.</li>
         </ol>
         <a className="howbtn" href="/how-it-works">Read the full explanation</a>
+      </section>
+
+      <section className="bento">
+        <div className="sectionhead"><h2>Priced by precompiles, not estimates</h2><span className="sub">Five EL1Read reads behind every plan</span></div>
+        <div className="bentogrid">
+          <article className="bentotile wide"><code>perpAssetInfo · 0x080a</code><h3>Legs mapped to real perps</h3><p>The server probes perp indices and HIP-3 dex bases to find each leg&apos;s HyperCore market. WHYPE maps to HYPE at index 135, KNTQ to knetiq:KNTQ at 140000, tokenized Apple to zigg:AAPL at 110001. No match means no hedge is shown.</p></article>
+          <article className="bentotile"><code>markPx · 0x0806</code><h3>Short sizing price</h3><p>Leg dollars divided by the live mark price gives the exact short size.</p></article>
+          <article className="bentotile"><code>oraclePx · 0x0807</code><h3>Oracle reference</h3><p>Shown beside the mark so a thin testnet book cannot quietly mislead you.</p></article>
+          <article className="bentotile"><code>bbo · 0x080e</code><h3>Best bid and ask</h3><p>If the book is empty, the plan says so instead of pretending liquidity exists.</p></article>
+          <article className="bentotile"><code>l1BlockNumber · 0x0809</code><h3>HyperCore block</h3><p>Every plan is stamped with the block its prices were read at.</p></article>
+          <article className="bentotile wide"><code>contracts/EL1Read.sol</code><h3>Ready to go onchain</h3><p>The repo ships a raw staticcall adapter with a hedge sizing helper, so a hedged Composite can read prices and size its own hedge when the precompiles reach mainnet.</p></article>
+        </div>
+      </section>
+
+      <section className="faq">
+        <h2>Straight answers</h2>
+        <details><summary>Does it really use the Elysium precompiles?</summary><p>Yes. Every hedge request probes perpAssetInfo and reads markPx, oraclePx, bbo and l1BlockNumber live on Elysium testnet alpha, chain 99801, with raw ABI calls and no function selector. Run node scripts/verify-precompiles.mjs from the repo to check it yourself.</p></details>
+        <details><summary>Why are perp prices testnet while baskets are mainnet?</summary><p>Montra Composites and their recipe weights are mainnet. The EL1Read precompiles are on Elysium testnet alpha until they reach mainnet, and the page labels them that way. The plan is exact; execution on HyperCore follows when the precompiles land.</p></details>
+        <details><summary>What happens to a leg with no perp?</summary><p>It stays plainly exposed. Tokenized stocks like wNVDAx and wSPYx have no perp in the probed indices yet, so HedgeBasket shows them as residual exposure instead of estimating a hedge from another market.</p></details>
+        <details><summary>Is a hedge a guarantee?</summary><p>No. Funding, basis and liquidation risk are real, and testnet books can be thin. HedgeBasket sizes the offsetting short and shows what remains exposed. It is not financial advice.</p></details>
+      </section>
+
+      <section className="closing">
+        <h2>Short the heavy leg.<br />Keep the basket.</h2>
+        <p>Pick any live Montra Composite and read its exact HyperCore hedge, priced from the EL1Read precompiles in front of you.</p>
+        <a className="howbtn" href="#board">Hedge a basket now</a>
       </section>
 
       <footer>
