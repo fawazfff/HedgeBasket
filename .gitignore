@@ -1,0 +1,6 @@
+node_modules
+.next
+*.tsbuildinfo
+demo/record/
+demo/vo/
+demo/frames/
