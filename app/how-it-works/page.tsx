@@ -14,7 +14,6 @@ export default function HowItWorks() {
       </nav></header>
 
       <section className="howhero">
-        <p className="badge"><b>Plain words</b><i /> Yes, it uses the precompiles</p>
         <h1>How the hedge works</h1>
         <p className="lede">Most Montra Composites are secretly one token. Bedrock is 55.8% WHYPE, Montq is 84.1% USDC, 4 Friend is 70.2% UNSEEN. That concentration is a risk, and it is also what makes the basket hedgeable: short the heavy legs on HyperCore and most of the basket is covered.</p>
       </section>

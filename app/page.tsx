@@ -133,12 +133,7 @@ export default function Home() {
       </nav></header>
 
       <section className="hero">
-        <div className="hang" aria-hidden="true">
-          <span className="tile t1">84%</span><span className="tile t2">70%</span>
-          <span className="tile t3">56%</span><span className="tile t4">14%</span>
-          <span className="tile t6">1.4</span><span className="tile t7">7.9</span>
-        </div>
-        <p className="badge"><b>EL1Read live</b><i /> Precompile prices, Elysium testnet alpha</p>
+        <p className="sourcenote">Basket weights from Montra mainnet. Perp prices read live from the EL1Read precompiles on Elysium testnet alpha.</p>
         <h1>Your basket<br /><span>has a hedge.</span></h1>
         <p className="lede">One token secretly runs most baskets, so one short can hedge most of the risk. HedgeBasket weighs every Montra Composite, then sizes the exact HyperCore short for each leg from live EL1Read precompile prices.</p>
 
@@ -155,7 +150,7 @@ export default function Home() {
               return (
                 <button key={c.address} type="button" className="resultrow" onClick={() => choose(c)}>
                   <TokenIcon src={c.imageUrl || c.legs.find((l) => l.imageUrl)?.imageUrl || null} label={c.name} size={38} />
-                  <span className="resultmain"><b>{c.name}</b><small>{c.symbol} · {c.legs.length} tokens · {short(c.address)}{c.byMontra ? " · Made by Montra" : ""}</small></span>
+                  <span className="resultmain"><b>{c.name}</b><small>{c.symbol}, {c.legs.length} tokens, {short(c.address)}{c.byMontra ? ", made by Montra" : ""}</small></span>
                   {ra ? <span className="resulttop">{pct(ra.topPct)} {ra.top.symbol}</span> : <span className="resulttop dim">no weights</span>}
                 </button>
               );
@@ -165,7 +160,7 @@ export default function Home() {
         <div className="quick">
           {examples.map((c) => {
             const ea = analyse(c);
-            return <button key={c.address} type="button" onClick={() => choose(c)}>{c.name}{ea ? ` · ${pct(ea.topPct)} ${ea.top.symbol}` : ""}</button>;
+            return <button key={c.address} type="button" onClick={() => choose(c)}>{c.name}{ea ? ` (${pct(ea.topPct)} ${ea.top.symbol})` : ""}</button>;
           })}
         </div>
         <p className="stats">
@@ -176,10 +171,10 @@ export default function Home() {
       </section>
 
       <div className="truststrip" aria-label="Where the numbers come from">
-        <span><i /><b>Montra</b> mainnet catalogue</span>
-        <span><i /><b>EL1Read</b> precompiles, live</span>
-        <span><i /><b>HyperCore</b> perp markets</span>
-        <span><i /><b>Elysium</b> testnet alpha, chain 99801</span>
+        <span><b>Montra</b> mainnet catalogue for the baskets</span>
+        <span><b>EL1Read</b> precompiles for live perp prices</span>
+        <span><b>HyperCore</b> perp markets for the shorts</span>
+        <span><b>Elysium</b> testnet alpha, chain 99801</span>
       </div>
 
       {pick && (
@@ -189,8 +184,8 @@ export default function Home() {
               <div>
                 <h2><TokenIcon src={pick.imageUrl || pick.legs.find((l) => l.imageUrl)?.imageUrl || null} label={pick.name} size={44} />{pick.name} <span>{pick.symbol}</span></h2>
                 <p className="sub">
-                  {pick.legs.length} tokens in the recipe{pick.byMontra ? " · Made by Montra" : ""} · {money(pick.heldUsd)} held
-                  {pick.holders != null ? ` · ${pick.holders} holder${pick.holders === 1 ? "" : "s"}` : ""}
+                  {pick.legs.length} tokens in the recipe{pick.byMontra ? ", made by Montra" : ""}. {money(pick.heldUsd)} held
+                  {pick.holders != null ? ` by ${pick.holders} holder${pick.holders === 1 ? "" : "s"}` : ""}
                   <br /><button type="button" className="addr" onClick={() => copy(pick.address, "address")}>{short(pick.address)} {copied === "address" ? "copied" : "copy"}</button>
                 </p>
               </div>
@@ -226,7 +221,7 @@ export default function Home() {
           <aside className="verdictcard" aria-label="Hedge plan">
             {a ? (
               <>
-                <div className="verdicthead"><span className="verdictlabel">The hedge plan</span><Stamp a={a} /></div>
+                <div className="verdicthead"><span className="verdictlabel">Hedge plan for this basket</span><Stamp a={a} /></div>
                 <p className="verdictline">{verdictLine(pick, a)} {a.legs.length} tokens on the label, {a.effectiveBets.toFixed(1)} bets in your hand.</p>
                 {hedgeLoading && <p className="fine light">Reading EL1Read precompiles on Elysium testnet: verifying each leg in perpAssetInfo, then mark, oracle and best bid and ask...</p>}
                 {hedgeErr && <p className="hedgeerr">{hedgeErr}</p>}
@@ -238,8 +233,8 @@ export default function Home() {
                         <div key={i} className={"hedgerow " + r.status}>
                           {r.status === "hedgeable" && <>
                             <b>Short {r.shortUnits.toLocaleString(undefined, { maximumFractionDigits: 6 })} {r.coin}</b>
-                            <span>perp index {r.index} · covers {money(r.dollars)} of {r.leg.symbol}</span>
-                            <span>mark {money(r.mark)} · oracle {money(r.oracle)} · {r.bid != null || r.ask != null ? `bid ${r.bid != null ? money(r.bid) : "none"} / ask ${r.ask != null ? money(r.ask) : "none"}` : "no live book on testnet"}</span>
+                            <span>Perp index {r.index}, covering {money(r.dollars)} of {r.leg.symbol}</span>
+                            <span>Mark {money(r.mark)}, oracle {money(r.oracle)}, {r.bid != null || r.ask != null ? `bid ${r.bid != null ? money(r.bid) : "none"}, ask ${r.ask != null ? money(r.ask) : "none"}` : "no live book on testnet"}</span>
                           </>}
                           {r.status === "dollar" && <><b>{r.leg.symbol} {money(r.dollars)}</b><span>{r.note}</span></>}
                           {(r.status === "unhedgeable" || r.status === "unpriced") && <><b>{r.leg.symbol} {money(r.dollars)} stays exposed</b><span>{r.note}</span></>}
@@ -260,7 +255,7 @@ export default function Home() {
               </>
             ) : (
               <>
-                <div className="verdicthead"><span className="verdictlabel">The hedge plan</span></div>
+                <div className="verdicthead"><span className="verdictlabel">Hedge plan for this basket</span></div>
                 <p className="verdictline">No weights published for {pick.name} yet. HedgeBasket will not guess.</p>
               </>
             )}
@@ -279,7 +274,7 @@ export default function Home() {
             <button key={r.composite.address} type="button" className={"boardrow" + (r.composite.address === pickAddr ? " active" : "")} onClick={() => choose(r.composite)}>
               <span className="rank">{i + 1}</span>
               <TokenIcon src={r.composite.imageUrl || r.composite.legs.find((l: Leg) => l.imageUrl)?.imageUrl || null} label={r.composite.name} size={40} />
-              <span className="boardmain"><b>{r.composite.name}</b><small>{r.a.legs.length} tokens · {money(r.composite.heldUsd)} held · {short(r.composite.address)}{r.composite.byMontra ? " · Made by Montra" : ""}</small></span>
+              <span className="boardmain"><b>{r.composite.name}</b><small>{r.a.legs.length} tokens, {money(r.composite.heldUsd)} held, {short(r.composite.address)}{r.composite.byMontra ? ", made by Montra" : ""}</small></span>
               <span className="boardbar"><i style={{ width: r.a.topPct + "%" }} /></span>
               <span className="boardtop"><b>{pct(r.a.topPct)} {r.a.top.symbol}</b><small>{r.a.effectiveBets.toFixed(1)} real bets</small></span>
               <Stamp a={r.a} />
@@ -290,7 +285,7 @@ export default function Home() {
       </section>
 
       <section className="balancedsec">
-        <div className="sectionhead"><h2>Actually balanced</h2><span className="sub">Proof it can be done</span></div>
+        <div className="sectionhead"><h2>Baskets that are actually balanced</h2><span className="sub">The biggest leg stays under 35% in these</span></div>
         <div className="cards">
           {balanced.map((r: any) => (
             <button key={r.composite.address} type="button" className="balcard" onClick={() => choose(r.composite)}>
@@ -316,17 +311,17 @@ export default function Home() {
       <section className="bento">
         <div className="sectionhead"><h2>Priced by precompiles, not estimates</h2><span className="sub">Five EL1Read reads behind every plan</span></div>
         <div className="bentogrid">
-          <article className="bentotile wide"><code>perpAssetInfo · 0x080a</code><h3>Legs mapped to real perps</h3><p>The index map was built by probing perp indices and HIP-3 dex bases through perpAssetInfo, and each leg&apos;s index is re-verified live before pricing. WHYPE maps to HYPE at index 135, KNTQ to knetiq:KNTQ at 140000, tokenized Apple to zigg:AAPL at 110001. No match means no hedge is shown.</p></article>
-          <article className="bentotile"><code>markPx · 0x0806</code><h3>Short sizing price</h3><p>Leg dollars divided by the live mark price gives the exact short size.</p></article>
-          <article className="bentotile"><code>oraclePx · 0x0807</code><h3>Oracle reference</h3><p>Shown beside the mark so a thin testnet book cannot quietly mislead you.</p></article>
-          <article className="bentotile"><code>bbo · 0x080e</code><h3>Best bid and ask</h3><p>If the book is empty, the plan says so instead of pretending liquidity exists.</p></article>
-          <article className="bentotile"><code>l1BlockNumber · 0x0809</code><h3>HyperCore block</h3><p>Every plan is stamped with the block its prices were read at.</p></article>
+          <article className="bentotile wide"><code>perpAssetInfo (0x080a)</code><h3>Legs mapped to real perps</h3><p>The index map was built by probing perp indices and HIP-3 dex bases through perpAssetInfo, and each leg&apos;s index is re-verified live before pricing. WHYPE maps to HYPE at index 135, KNTQ to knetiq:KNTQ at 140000, tokenized Apple to zigg:AAPL at 110001. No match means no hedge is shown.</p></article>
+          <article className="bentotile"><code>markPx (0x0806)</code><h3>Short sizing price</h3><p>Leg dollars divided by the live mark price gives the exact short size.</p></article>
+          <article className="bentotile"><code>oraclePx (0x0807)</code><h3>Oracle reference</h3><p>Shown beside the mark so a thin testnet book cannot quietly mislead you.</p></article>
+          <article className="bentotile"><code>bbo (0x080e)</code><h3>Best bid and ask</h3><p>If the book is empty, the plan says so instead of pretending liquidity exists.</p></article>
+          <article className="bentotile"><code>l1BlockNumber (0x0809)</code><h3>HyperCore block</h3><p>Every plan is stamped with the block its prices were read at.</p></article>
           <article className="bentotile wide"><code>contracts/EL1Read.sol</code><h3>Ready to go onchain</h3><p>The repo ships a raw staticcall adapter with a hedge sizing helper, so a hedged Composite can read prices and size its own hedge when the precompiles reach mainnet.</p></article>
         </div>
       </section>
 
       <section className="faq">
-        <h2>Straight answers</h2>
+        <h2>Questions people ask about the hedge</h2>
         <details><summary>Does it really use the Elysium precompiles?</summary><p>Yes. Every hedge request verifies each leg through perpAssetInfo and reads markPx, oraclePx, bbo and l1BlockNumber live on Elysium testnet alpha, chain 99801, with raw ABI calls and no function selector. Run node scripts/verify-precompiles.mjs from the repo to check it yourself.</p></details>
         <details><summary>Why are perp prices testnet while baskets are mainnet?</summary><p>Montra Composites and their recipe weights are mainnet. The EL1Read precompiles are on Elysium testnet alpha until they reach mainnet, and the page labels them that way. The plan is exact; execution on HyperCore follows when the precompiles land.</p></details>
         <details><summary>What happens to a leg with no perp?</summary><p>It stays plainly exposed. Tokenized stocks like wNVDAx and wSPYx have no perp in the probed indices yet, so HedgeBasket shows them as residual exposure instead of estimating a hedge from another market.</p></details>
@@ -334,7 +329,7 @@ export default function Home() {
       </section>
 
       <section className="closing">
-        <h2>Short the heavy leg.<br />Keep the basket.</h2>
+        <h2>Short the heavy leg and keep the basket</h2>
         <p>Pick any live Montra Composite and read its exact HyperCore hedge, priced from the EL1Read precompiles in front of you.</p>
         <a className="howbtn" href="#board">Hedge a basket now</a>
       </section>
