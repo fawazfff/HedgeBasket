@@ -82,3 +82,22 @@ test("Solidity adapter uses raw staticcalls to the precompiles", () => {
   assert.ok(sol.includes("staticcall(abi.encode(perpIndex))"), "raw ABI, no selector");
   assert.ok(sol.includes('staticcall("")'), "l1BlockNumber takes no arguments");
 });
+
+test("known perp index map covers catalogue hedgeable legs", async () => {
+  const { knownPerp, PERP_INDICES } = await import("../lib/hedge.mjs");
+  assert.equal(Object.keys(PERP_INDICES).length, 165);
+  assert.deepEqual(knownPerp("HYPE"), { coin: "HYPE", index: 135 });
+  assert.deepEqual(knownPerp("KNTQ"), { coin: "knetiq:KNTQ", index: 140000 });
+  assert.deepEqual(knownPerp("AAPL"), { coin: "zigg:AAPL", index: 110001 });
+  assert.equal(knownPerp("MONTRA"), null);
+  assert.equal(knownPerp("UNSEEN"), null);
+});
+
+test("verified perp with no mark is unpriced, not unhedgeable", () => {
+  const rows = [{ leg: { symbol: "WHYPE" }, pct: 100, dollars: 100 }];
+  const prices = new Map([["HYPE", { index: 135, coin: "HYPE", mark: null }]]);
+  const plan = hedgePlan(rows, prices);
+  assert.equal(plan.rows[0].status, "unpriced");
+  assert.match(plan.rows[0].note, /markPx did not answer/);
+  assert.equal(plan.coveredPct, 0);
+});

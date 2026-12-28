@@ -88,3 +88,15 @@ test("stats and stamps", () => {
   assert.equal(stampFor(14).label, "Balanced");
   assert.match(verdictLine(montq, analyse(montq)), /84 cents of every dollar here is USDC/);
 });
+
+test("search matches partial leg symbols and ranks exact first", () => {
+  const all = [montq, friend, bedrock, inu];
+  assert.equal(search(all, "uns")[0].name, "4 Friend");
+  assert.equal(search(all, "whyp")[0].name, "Bedrock");
+  assert.equal(search(all, "bed")[0].name, "Bedrock");
+});
+
+test("exposure clamps negative and non-numeric amounts to zero", () => {
+  assert.ok(exposure(bedrock, -50).every((r) => r.dollars === 0));
+  assert.ok(exposure(bedrock, NaN).every((r) => r.dollars === 0));
+});

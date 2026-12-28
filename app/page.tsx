@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 // @ts-ignore plain mjs helpers, tested in tests/
 import { analyse, exposure, leaderboard, mostBalanced, search, catalogueStats, verdictLine } from "../lib/heavy.mjs";
 // @ts-ignore plain mjs helpers, tested in tests/
@@ -8,7 +9,13 @@ import { hedgePlan } from "../lib/hedge.mjs";
 type Leg = { address: string; symbol: string; kind: string | null; weightBps: number | null; imageUrl: string | null };
 type Comp = { address: string; name: string; symbol: string; byMontra: boolean; holders: number | null; heldUsd: number | null; valueUsd: number | null; imageUrl: string | null; legs: Leg[] };
 
-const money = (n: number | null) => n == null ? "not priced" : "$" + n.toLocaleString(undefined, { maximumFractionDigits: n < 100 ? 2 : 0 });
+const money = (n: number | null) => {
+  if (n == null || !Number.isFinite(n)) return "not priced";
+  const abs = Math.abs(n);
+  if (abs !== 0 && abs < 0.01) return "$" + n.toLocaleString(undefined, { maximumSignificantDigits: 3 });
+  const digits = abs < 100 ? 2 : 0;
+  return "$" + n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: digits });
+};
 const pct = (n: number) => n.toFixed(1) + "%";
 const short = (a: string) => a.slice(0, 6) + "..." + a.slice(-4);
 const initials = (n: string) => n.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
@@ -33,15 +40,26 @@ export default function Home() {
   const [err, setErr] = useState("");
   const [q, setQ] = useState("");
   const [pickAddr, setPickAddr] = useState("");
-  const [amount, setAmount] = useState(100);
+  const [amountText, setAmountText] = useState("100");
+  const amount = Math.max(0, Number(amountText) || 0);
   const [copied, setCopied] = useState("");
-  const [hedge, setHedge] = useState<any>(null);
-  const [hedgeErr, setHedgeErr] = useState("");
-  const [hedgeLoading, setHedgeLoading] = useState(false);
+  const [hedgeState, setHedgeState] = useState<{ key: string; data: any; error: string }>({ key: "", data: null, error: "" });
   const boardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch("/api/catalogue").then((r) => r.json()).then((d) => {
+    // Client timeouts: a hung request must end in a plain error and a
+    // retry, not an endless "Loading". Catalogue gets one retry.
+    const loadCatalogue = async (attempt = 0): Promise<any> => {
+      try {
+        const r = await fetch("/api/catalogue", { signal: AbortSignal.timeout(15000) });
+        return await r.json();
+      } catch (e) {
+        if (attempt >= 1) throw e;
+        await new Promise((res) => setTimeout(res, 1000));
+        return loadCatalogue(attempt + 1);
+      }
+    };
+    loadCatalogue().then((d) => {
       if (d.error) { setErr(d.error); return; }
       const comps: Comp[] = d.composites || [];
       setList(comps);
@@ -55,18 +73,27 @@ export default function Home() {
   }, []);
 
   const pick = useMemo(() => list.find((c) => c.address === pickAddr) || null, [list, pickAddr]);
+  const symbolsKey = pick ? pick.legs.map((l) => l.symbol).join(",") : "";
   useEffect(() => {
-    if (!pick) return;
-    const symbols = pick.legs.map((l) => l.symbol).join(",");
-    setHedgeLoading(true); setHedgeErr("");
-    fetch("/api/hedge?symbols=" + encodeURIComponent(symbols))
+    if (!symbolsKey) return;
+    const ctrl = new AbortController();
+    const timeout = AbortSignal.timeout(25000);
+    fetch("/api/hedge?symbols=" + encodeURIComponent(symbolsKey), { signal: AbortSignal.any([ctrl.signal, timeout]) })
       .then((r) => r.json())
-      .then((d) => { if (d.error) { setHedgeErr(d.error); setHedge(null); } else setHedge(d); })
-      .catch(() => { setHedgeErr("EL1Read precompiles unavailable right now. Hedge sizes are hidden rather than guessed."); setHedge(null); })
-      .finally(() => setHedgeLoading(false));
-  }, [pickAddr]); // eslint-disable-line react-hooks/exhaustive-deps
+      .then((d) => setHedgeState({ key: symbolsKey, data: d.error ? null : d, error: d.error || "" }))
+      .catch(() => {
+        if (ctrl.signal.aborted) return; // user picked another basket
+        setHedgeState({ key: symbolsKey, data: null, error: timeout.aborted
+          ? "The precompile read timed out after 25 seconds. Hedge sizes are hidden rather than guessed. Pick the basket again to retry."
+          : "EL1Read precompiles unavailable right now. Hedge sizes are hidden rather than guessed." });
+      });
+    return () => ctrl.abort();
+  }, [symbolsKey]);
+  const hedge = hedgeState.key === symbolsKey ? hedgeState.data : null;
+  const hedgeErr = hedgeState.key === symbolsKey ? hedgeState.error : "";
+  const hedgeLoading = !!symbolsKey && hedgeState.key !== symbolsKey;
   const a = useMemo(() => (pick ? analyse(pick) : null), [pick]);
-  const rows = useMemo(() => (pick ? exposure(pick, amount || 0) : []), [pick, amount]);
+  const rows = useMemo(() => (pick ? exposure(pick, amount) : []), [pick, amount]);
   const plan = useMemo(() => (hedge?.prices ? hedgePlan(rows, new Map(Object.entries(hedge.prices))) : null), [rows, hedge]);
   const results: Comp[] = useMemo(() => search(list, q).slice(0, 8), [list, q]);
   const board = useMemo(() => leaderboard(list, { minLegs: 3, limit: 10 }), [list]);
@@ -100,8 +127,8 @@ export default function Home() {
   return (
     <main>
       <header className="top"><nav className="pillnav">
-        <a className="brand" href="/"><img className="logoimg" src="/logo.svg" alt="HedgeBasket logo" width={36} height={36} />HedgeBasket</a>
-        <span className="navlinks"><a href="#leaderboard">Heaviest baskets</a><a href="/how-it-works">How it works</a></span>
+        <Link className="brand" href="/"><img className="logoimg" src="/logo.svg" alt="HedgeBasket logo" width={36} height={36} />HedgeBasket</Link>
+        <span className="navlinks"><a href="#leaderboard">Heaviest baskets</a><Link href="/how-it-works">How it works</Link></span>
         <a className="cta" href="#board">Hedge a basket</a>
       </nav></header>
 
@@ -168,7 +195,7 @@ export default function Home() {
                 </p>
               </div>
               <label className="shares">Your amount ($)
-                <input type="number" min={0} step={10} value={amount} onChange={(e) => setAmount(Number(e.target.value))} aria-label="Amount in dollars" />
+                <input type="number" min={0} step={10} value={amountText} onChange={(e) => setAmountText(e.target.value)} onBlur={() => setAmountText(String(amount))} aria-label="Amount in dollars" />
               </label>
             </div>
             {!a && <p className="warn">Montra lists no recipe weights for this basket yet, so there is nothing honest to weigh. Pick another basket above.</p>}
@@ -191,7 +218,7 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-                <p className="fine">Split of {money(amount || 0)} by recipe weight. Weights are fixed when a Composite is created, so this split does not drift with prices.</p>
+                <p className="fine">Split of {money(amount)} by recipe weight. Weights are fixed when a Composite is created, so this split does not drift with prices.</p>
               </>
             )}
           </section>
@@ -201,7 +228,7 @@ export default function Home() {
               <>
                 <div className="verdicthead"><span className="verdictlabel">The hedge plan</span><Stamp a={a} /></div>
                 <p className="verdictline">{verdictLine(pick, a)} {a.legs.length} tokens on the label, {a.effectiveBets.toFixed(1)} bets in your hand.</p>
-                {hedgeLoading && <p className="fine light">Reading EL1Read precompiles on Elysium testnet: probing perp indices, then mark, oracle and best bid and ask for each leg...</p>}
+                {hedgeLoading && <p className="fine light">Reading EL1Read precompiles on Elysium testnet: verifying each leg in perpAssetInfo, then mark, oracle and best bid and ask...</p>}
                 {hedgeErr && <p className="hedgeerr">{hedgeErr}</p>}
                 {plan && (
                   <>
@@ -215,20 +242,20 @@ export default function Home() {
                             <span>mark {money(r.mark)} · oracle {money(r.oracle)} · {r.bid != null || r.ask != null ? `bid ${r.bid != null ? money(r.bid) : "none"} / ask ${r.ask != null ? money(r.ask) : "none"}` : "no live book on testnet"}</span>
                           </>}
                           {r.status === "dollar" && <><b>{r.leg.symbol} {money(r.dollars)}</b><span>{r.note}</span></>}
-                          {r.status === "unhedgeable" && <><b>{r.leg.symbol} {money(r.dollars)} stays exposed</b><span>{r.note}</span></>}
+                          {(r.status === "unhedgeable" || r.status === "unpriced") && <><b>{r.leg.symbol} {money(r.dollars)} stays exposed</b><span>{r.note}</span></>}
                         </div>
                       ))}
                     </div>
                     <dl className="verdictfacts">
                       <div><dt>Hedged by shorts</dt><dd>{money(plan.hedgedDollars)}</dd></div>
                       <div><dt>Residual exposure</dt><dd>{money(plan.residualDollars)}</dd></div>
-                      <div><dt>HyperCore block</dt><dd>{hedge.l1Block?.toLocaleString()}</dd></div>
+                      <div><dt>HyperCore block</dt><dd>{hedge.l1Block != null ? hedge.l1Block.toLocaleString() : "unavailable"}</dd></div>
                     </dl>
-                    <p className="fine light">Prices read live from EL1Read precompiles on Elysium testnet alpha, chain 99801. Probed {hedge.probedIndices} perp indices through perpAssetInfo, {hedge.mappedCoins} coins mapped. Composites and weights are Montra mainnet. Shorts execute on HyperCore when the precompiles reach mainnet; today this is the exact plan, priced live.</p>
+                    <p className="fine light">{hedge.stale ? "The RPC throttled the fresh read, so these are the last verified prices from the past 30 minutes, not a fresh read. " : ""}Prices read live from EL1Read precompiles on Elysium testnet alpha, chain 99801. Index map built by probing {hedge.probedIndices} perp indices through perpAssetInfo, {hedge.mappedCoins} coins mapped, and each leg here was re-verified live before pricing. Composites and weights are Montra mainnet. Shorts execute on HyperCore when the precompiles reach mainnet; today this is the exact plan, priced live.</p>
                   </>
                 )}
                 <button type="button" className="copybtn" onClick={() => copy(location.origin + "/?c=" + pick.address, "link")}>
-                  {copied === "link" ? "Link copied" : "Copy link to this hedge"}
+                  {copied === "link" ? "Link copied" : copied === "copy failed" ? "Copy failed, use the address bar" : "Copy link to this hedge"}
                 </button>
               </>
             ) : (
@@ -252,7 +279,7 @@ export default function Home() {
             <button key={r.composite.address} type="button" className={"boardrow" + (r.composite.address === pickAddr ? " active" : "")} onClick={() => choose(r.composite)}>
               <span className="rank">{i + 1}</span>
               <TokenIcon src={r.composite.imageUrl || r.composite.legs.find((l: Leg) => l.imageUrl)?.imageUrl || null} label={r.composite.name} size={40} />
-              <span className="boardmain"><b>{r.composite.name}</b><small>{r.a.legs.length} tokens · {money(r.composite.heldUsd)} held{r.composite.byMontra ? " · Made by Montra" : ""}</small></span>
+              <span className="boardmain"><b>{r.composite.name}</b><small>{r.a.legs.length} tokens · {money(r.composite.heldUsd)} held · {short(r.composite.address)}{r.composite.byMontra ? " · Made by Montra" : ""}</small></span>
               <span className="boardbar"><i style={{ width: r.a.topPct + "%" }} /></span>
               <span className="boardtop"><b>{pct(r.a.topPct)} {r.a.top.symbol}</b><small>{r.a.effectiveBets.toFixed(1)} real bets</small></span>
               <Stamp a={r.a} />
@@ -268,7 +295,7 @@ export default function Home() {
           {balanced.map((r: any) => (
             <button key={r.composite.address} type="button" className="balcard" onClick={() => choose(r.composite)}>
               <span className="balhead"><TokenIcon src={r.composite.imageUrl || r.composite.legs.find((l: Leg) => l.imageUrl)?.imageUrl || null} label={r.composite.name} size={40} /><b>{r.composite.name}</b><Stamp a={r.a} /></span>
-              <span className="balnums">{r.a.legs.length} tokens, biggest leg {r.a.top.symbol} at {pct(r.a.topPct)}. That is {r.a.effectiveBets.toFixed(1)} real bets.</span>
+              <span className="balnums">{r.a.legs.length} tokens, biggest leg {r.a.top.symbol} at {pct(r.a.topPct)}. That is {r.a.effectiveBets.toFixed(1)} real bets. {short(r.composite.address)}</span>
               <span className="splitbar small">{r.a.shares.map((w: number, i: number) => <span key={i} style={{ width: w * 100 + "%", background: SEG[i % SEG.length] }} />)}</span>
             </button>
           ))}
@@ -277,19 +304,19 @@ export default function Home() {
 
       <section className="how">
         <h2>How the hedge works</h2>
-        <p className="howlede">Most baskets are secretly one token, so one short covers most of the risk. HedgeBasket reads the recipe weights from Montra mainnet, maps each leg to a HyperCore perp by probing perpAssetInfo, and prices the short from markPx, oraclePx and bbo, all read live from the EL1Read precompiles on Elysium testnet alpha.</p>
+        <p className="howlede">Most baskets are secretly one token, so one short covers most of the risk. HedgeBasket reads the recipe weights from Montra mainnet, maps each leg to a HyperCore perp from an index map built by probing perpAssetInfo, re-verifies that index live, and prices the short from markPx, oraclePx and bbo, all read live from the EL1Read precompiles on Elysium testnet alpha.</p>
         <ol>
           <li><b>Pick a basket.</b> Search by name, symbol, a token inside it, or paste the contract address. Set your amount.</li>
           <li><b>Read the hedge.</b> Exact short size per leg at the live mark price, and what stays exposed.</li>
           <li><b>Know the limit.</b> Legs with no perp in the probed indices stay plainly unhedgeable. Nothing is estimated from another market.</li>
         </ol>
-        <a className="howbtn" href="/how-it-works">Read the full explanation</a>
+        <Link className="howbtn" href="/how-it-works">Read the full explanation</Link>
       </section>
 
       <section className="bento">
         <div className="sectionhead"><h2>Priced by precompiles, not estimates</h2><span className="sub">Five EL1Read reads behind every plan</span></div>
         <div className="bentogrid">
-          <article className="bentotile wide"><code>perpAssetInfo · 0x080a</code><h3>Legs mapped to real perps</h3><p>The server probes perp indices and HIP-3 dex bases to find each leg&apos;s HyperCore market. WHYPE maps to HYPE at index 135, KNTQ to knetiq:KNTQ at 140000, tokenized Apple to zigg:AAPL at 110001. No match means no hedge is shown.</p></article>
+          <article className="bentotile wide"><code>perpAssetInfo · 0x080a</code><h3>Legs mapped to real perps</h3><p>The index map was built by probing perp indices and HIP-3 dex bases through perpAssetInfo, and each leg&apos;s index is re-verified live before pricing. WHYPE maps to HYPE at index 135, KNTQ to knetiq:KNTQ at 140000, tokenized Apple to zigg:AAPL at 110001. No match means no hedge is shown.</p></article>
           <article className="bentotile"><code>markPx · 0x0806</code><h3>Short sizing price</h3><p>Leg dollars divided by the live mark price gives the exact short size.</p></article>
           <article className="bentotile"><code>oraclePx · 0x0807</code><h3>Oracle reference</h3><p>Shown beside the mark so a thin testnet book cannot quietly mislead you.</p></article>
           <article className="bentotile"><code>bbo · 0x080e</code><h3>Best bid and ask</h3><p>If the book is empty, the plan says so instead of pretending liquidity exists.</p></article>
@@ -300,7 +327,7 @@ export default function Home() {
 
       <section className="faq">
         <h2>Straight answers</h2>
-        <details><summary>Does it really use the Elysium precompiles?</summary><p>Yes. Every hedge request probes perpAssetInfo and reads markPx, oraclePx, bbo and l1BlockNumber live on Elysium testnet alpha, chain 99801, with raw ABI calls and no function selector. Run node scripts/verify-precompiles.mjs from the repo to check it yourself.</p></details>
+        <details><summary>Does it really use the Elysium precompiles?</summary><p>Yes. Every hedge request verifies each leg through perpAssetInfo and reads markPx, oraclePx, bbo and l1BlockNumber live on Elysium testnet alpha, chain 99801, with raw ABI calls and no function selector. Run node scripts/verify-precompiles.mjs from the repo to check it yourself.</p></details>
         <details><summary>Why are perp prices testnet while baskets are mainnet?</summary><p>Montra Composites and their recipe weights are mainnet. The EL1Read precompiles are on Elysium testnet alpha until they reach mainnet, and the page labels them that way. The plan is exact; execution on HyperCore follows when the precompiles land.</p></details>
         <details><summary>What happens to a leg with no perp?</summary><p>It stays plainly exposed. Tokenized stocks like wNVDAx and wSPYx have no perp in the probed indices yet, so HedgeBasket shows them as residual exposure instead of estimating a hedge from another market.</p></details>
         <details><summary>Is a hedge a guarantee?</summary><p>No. Funding, basis and liquidation risk are real, and testnet books can be thin. HedgeBasket sizes the offsetting short and shows what remains exposed. It is not financial advice.</p></details>

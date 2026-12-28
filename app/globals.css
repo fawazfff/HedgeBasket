@@ -16,7 +16,7 @@ main{max-width:1220px;margin:0 auto;padding:0 24px 80px}
 .cta:hover{background:#1a6aff}
 .hero{position:relative;text-align:center;padding:84px 0 44px}
 .badge{display:inline-flex;align-items:center;gap:9px;margin:0 auto 26px;padding:7px 14px 7px 8px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05);color:#c9c9c4;font-size:13.5px}
-.badge b{background:#0057ff;color:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px}
+.badge b{white-space:nowrap;background:#0057ff;color:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px}
 .badge i{width:7px;height:7px;border-radius:50%;background:#18c964;box-shadow:0 0 0 4px rgba(24,201,100,.18);animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(24,201,100,.05)}}
 .hero h1,.howhero h1{margin:0;font-size:clamp(52px,8.5vw,104px);line-height:.98;letter-spacing:-.045em;font-weight:800;color:#fff}
@@ -91,7 +91,7 @@ main{max-width:1220px;margin:0 auto;padding:0 24px 80px}
 .hedgerow{display:flex;flex-direction:column;gap:3px;padding:15px 16px;border-radius:15px;border:1px solid rgba(255,255,255,.12);background:rgba(5,5,5,.45)}
 .hedgerow b{color:#fff;font-size:16.5px}.hedgerow span{color:#a9bce0;font-size:13.5px;line-height:1.5}
 .hedgerow.hedgeable{border-color:rgba(24,201,100,.5)}
-.hedgerow.unhedgeable{border-color:rgba(255,106,26,.55)}
+.hedgerow.unhedgeable,.hedgerow.unpriced{border-color:rgba(255,106,26,.55)}
 .hedgerow.dollar{border-color:rgba(198,245,66,.4)}
 .hedgeerr{color:#ffb020;line-height:1.6}
 .verdictfacts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}

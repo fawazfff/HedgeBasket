@@ -13,12 +13,12 @@ One token secretly runs most Composites. Bedrock, made by Montra itself, is 55.8
 
 HedgeBasket weighs all 60 live Composites from Montra's mainnet catalogue, splits your amount by recipe weight, maps each leg to a HyperCore perp, and sizes the exact short. On $100 of Bedrock it shorts about 0.81 HYPE and 28.3 KNTQ, covering 84% of the basket. The MONTRA leg has no perp yet, so it stays plainly exposed.
 
-Yes, it uses the Elysium precompiles. The server probes perpAssetInfo (0x080a) across perp indices and HIP-3 dex bases to map coins, then reads markPx (0x0806), oraclePx (0x0807), bbo (0x080e) and l1BlockNumber (0x0809) live on Elysium testnet alpha, chain 99801, with raw ABI calls and no function selector. WHYPE maps to the HYPE perp at index 135, KNTQ to knetiq:KNTQ at 140000, tokenized Apple to zigg:AAPL at 110001. The page shows the HyperCore block, mark, oracle and best bid and ask for every hedge.
+Yes, it uses the Elysium precompiles. The perp index map was built by probing perpAssetInfo (0x080a) across perp indices and HIP-3 dex bases (165 coins), each requested leg is re-verified live at its index, then the server reads markPx (0x0806), oraclePx (0x0807), bbo (0x080e) and l1BlockNumber (0x0809) live on Elysium testnet alpha, chain 99801, with raw ABI calls and no function selector. WHYPE maps to the HYPE perp at index 135, KNTQ to knetiq:KNTQ at 140000, tokenized Apple to zigg:AAPL at 110001. The page shows the HyperCore block, mark, oracle and best bid and ask for every hedge.
 
 Honest limits are on the page: Composites are mainnet, perp prices are testnet alpha until the precompiles reach mainnet, legs with no perp stay unhedgeable instead of estimated, and if the precompiles do not answer the hedge sizes are hidden. The repo also ships contracts/EL1Read.sol, a raw staticcall adapter with a hedge sizing helper, ready for a hedged Composite to read prices onchain when the precompiles land on mainnet.
 
 ## Links (fill after deploy, do not fake)
-- Live app: PENDING DEPLOY. https://hedgebasket.vercel.app returned 404 when checked 28 Dec 2026, so the Vercel project still needs importing from the GitHub repo (root directory, Next.js preset, no env vars) and deployment protection off.
+- Live app: https://hedge-basket.vercel.app
 - GitHub: https://github.com/fawazfff/HedgeBasket (public)
 
 ## Why it is different from my other entries
